@@ -1,0 +1,57 @@
+plugins { id 'com.android.application' }
+
+def keyProps = new Properties()
+def keyFile = rootProject.file('keystore.properties')
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+android {
+    namespace = 'com.omar.appcloner'
+    compileSdk = 37
+    defaultConfig {
+        applicationId = 'com.omar.appcloner'
+        minSdk = 29
+        targetSdk = 36
+        versionCode = 2
+        versionName = '1.1'
+    }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile = rootProject.file(keyProps['storeFile'])
+                storePassword = keyProps['password']
+                keyAlias = 'appcloner'
+                keyPassword = keyProps['password']
+            }
+        }
+    }
+    buildTypes {
+        release { if (keyFile.exists()) signingConfig = signingConfigs.release }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.android.tools.build:apksig:9.5.3'
+}
+/** Puts the :webshell APK into the assets as webshell.apk. */
+abstract class EmbedShell extends DefaultTask {
+    @InputFiles abstract ConfigurableFileCollection getApkDir()
+    @OutputDirectory abstract DirectoryProperty getOut()
+    @TaskAction void run() {
+        def apk = apkDir.asFileTree.files.find { it.name.endsWith('.apk') }
+        new File(out.get().asFile, 'webshell.apk').bytes = apk.bytes
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { v ->
+        def t = tasks.register("embedShell${v.name.capitalize()}", EmbedShell) {
+            dependsOn ':webshell:assembleRelease'
+            apkDir.from(rootProject.file('out/webshell/outputs/apk/release'))
+        }
+        v.sources.assets.addGeneratedSourceDirectory(t) { it.out }
+    }
+}

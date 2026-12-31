@@ -1,0 +1,3 @@
+plugins { id 'com.android.application' version '9.5.3' apply false }
+// The old build folders belong to a previous Windows account and cannot be cleaned, so build here instead.
+allprojects { layout.buildDirectory = rootProject.file("out/${project.name}") }

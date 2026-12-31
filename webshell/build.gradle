@@ -1,0 +1,10 @@
+// Template app embedded in :app and re-packaged once per web copy.
+plugins { id 'com.android.application' }
+android {
+    namespace = 'com.omar.webshell'
+    compileSdk = 37
+    defaultConfig { applicationId = 'com.omar.webshell'; minSdk = 29; targetSdk = 36; versionCode = 1; versionName = '1.0' }
+    buildTypes { release { minifyEnabled = true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') } }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.18.0' }

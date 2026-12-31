@@ -1,0 +1,8 @@
+// Small app used only to verify the cloning engine; not part of the product.
+plugins { id 'com.android.application' }
+android {
+    namespace = 'com.example.clonetest'
+    compileSdk = 37
+    defaultConfig { applicationId = providers.gradleProperty('testId').getOrElse('com.example.clonetest'); minSdk = 29; targetSdk = 36; versionCode = 1; versionName = '1.0' }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}
